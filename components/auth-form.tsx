@@ -86,14 +86,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
       <h1>{text.title}</h1>
       <p className="muted">{text.description}</p>
 
-      {(mode === "login" || mode === "signup") && (
-        <>
-          <button className="button full" type="button" onClick={handleGoogleSignIn} disabled={busy}>
-            {busy ? "Connecting to Google…" : "Continue with Google"}
-          </button>
-          <div className="auth-divider"><span>or use email</span></div>
-        </>
-      )}
+
 
       <form onSubmit={handleSubmit} className="auth-form">
         {mode !== "update" && (

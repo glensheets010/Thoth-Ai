@@ -23,6 +23,26 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  async function handleGoogleSignIn() {
+    setBusy(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+          queryParams: { access_type: "online", prompt: "select_account" },
+        },
+      });
+      if (error) throw error;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign-in could not be started.");
+      setBusy(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -85,6 +105,15 @@ export function AuthForm({ mode }: { mode: Mode }) {
       <div className="eyebrow">PRIVATE WORKSPACE</div>
       <h1>{text.title}</h1>
       <p className="muted">{text.description}</p>
+
+      {(mode === "login" || mode === "signup") && (
+        <>
+          <button className="button full" type="button" onClick={handleGoogleSignIn} disabled={busy}>
+            {busy ? "Connecting to Google…" : "Continue with Google"}
+          </button>
+          <div className="auth-divider"><span>or use email</span></div>
+        </>
+      )}
 
       <form onSubmit={handleSubmit} className="auth-form">
         {mode !== "update" && (

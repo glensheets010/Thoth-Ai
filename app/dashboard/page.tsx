@@ -3,6 +3,12 @@ import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
+type TodoRow = {
+  id: number;
+  title: string;
+  created_at: string;
+};
+
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
@@ -12,6 +18,11 @@ export default async function DashboardPage() {
   }
 
   const email = typeof data.claims.email === "string" ? data.claims.email : "Signed-in user";
+  const { data: todos, error: todosError } = await supabase
+    .from("todos")
+    .select("id, title, created_at")
+    .order("id", { ascending: true })
+    .limit(5);
 
   return (
     <main className="dashboard-shell">
@@ -24,7 +35,7 @@ export default async function DashboardPage() {
       <section className="dashboard-content">
         <div className="eyebrow">YOUR PRIVATE WORKSPACE</div>
         <h1>Welcome to Thoth.</h1>
-        <p className="lead">Your secure foundation is online.</p>
+        <p className="lead">Where Wisdom Comes From.</p>
         <div className="status-panel">
           <div className="status-dot" />
           <div>
@@ -32,7 +43,24 @@ export default async function DashboardPage() {
             <p className="muted">{email}</p>
           </div>
         </div>
-        <p className="muted small-copy">This dashboard is protected by server-verified Supabase claims. Your AI workspace modules will be built here next.</p>
+        <section className="status-panel" aria-labelledby="database-heading">
+          <div>
+            <div className="eyebrow">LIVE CONNECTION CHECK</div>
+            <h2 id="database-heading">Supabase database</h2>
+            {todosError ? (
+              <p className="muted">The database query could not be completed. Check the table grants and RLS policy.</p>
+            ) : todos?.length ? (
+              <ul>
+                {todos.map((todo: TodoRow) => (
+                  <li key={todo.id}>{todo.title}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">Connected, but no test records were returned.</p>
+            )}
+          </div>
+        </section>
+        <p className="muted small-copy">Your dashboard verifies your signed-in session and reads the connection-test record from Supabase on the server.</p>
       </section>
     </main>
   );

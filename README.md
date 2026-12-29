@@ -57,7 +57,7 @@ For production, configure a custom SMTP provider and set the production environm
 
 The dashboard now includes a private conversation workspace. To enable model responses, add these **server-side** environment variables to your deployment (for Vercel, add them under the project's Environment Variables, then redeploy):
 
-- `SUPABASE_SERVICE_ROLE_KEY` — the project's service-role key. Keep it server-only; never prefix it with `NEXT_PUBLIC_`.
+- `SUPABASE_SECRET_KEY` — the project's secret key. Keep it server-only; never prefix it with `NEXT_PUBLIC_`.
 - `THOTH_PROVIDER_API_KEY` — API key for the selected model provider.
 - `THOTH_MODEL` — model identifier supported by that provider.
 - `THOTH_PROVIDER_BASE_URL` — optional OpenAI-compatible API base URL; defaults to `https://api.openai.com/v1`.

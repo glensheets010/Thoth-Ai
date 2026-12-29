@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";\nimport type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Conversation = { id: string; title: string; updated_at: string };
@@ -21,7 +21,7 @@ export default function ChatWorkspace({ email }: { email: string }) {
   const [booting, setBooting] = useState(true);
   const [notice, setNotice] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
-  const supabase = useRef(createClient()).current;
+  const supabaseRef = useRef<ReturnType<typeof createClient> | null>(null);\n  if (!supabaseRef.current) supabaseRef.current = createClient();\n  const supabase = supabaseRef.current;
 
   const loadMessages = useCallback(async (id: string) => {
     const { data, error } = await supabase

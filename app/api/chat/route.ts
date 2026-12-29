@@ -68,9 +68,9 @@ export async function POST(request: Request) {
     }
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const serviceRoleKey = process.env.SUPABASE_SECRET_KEY;
     if (!supabaseUrl || !serviceRoleKey) {
-      return NextResponse.json({ error: "Thoth's secure message storage isn't configured. Add SUPABASE_SERVICE_ROLE_KEY to the server environment." }, { status: 503 });
+      return NextResponse.json({ error: "Thoth's secure message storage isn't configured. Add SUPABASE_SECRET_KEY to the server environment." }, { status: 503 });
     }
 
     const admin = createSupabaseClient(supabaseUrl, serviceRoleKey, {

@@ -53,6 +53,17 @@ For production, configure a custom SMTP provider and set the production environm
 | `/auth/signout` | Sign out |
 | `/dashboard` | Protected workspace |
 
+## AI provider setup
+
+The dashboard now includes a private conversation workspace. To enable model responses, add these **server-side** environment variables to your deployment (for Vercel, add them under the project's Environment Variables, then redeploy):
+
+- `SUPABASE_SECRET_KEY` — the project's secret key. Keep it server-only; never prefix it with `NEXT_PUBLIC_`.
+- `THOTH_PROVIDER_API_KEY` — API key for the selected model provider.
+- `THOTH_MODEL` — model identifier supported by that provider.
+- `THOTH_PROVIDER_BASE_URL` — optional OpenAI-compatible API base URL; defaults to `https://api.openai.com/v1`.
+
+The existing core schema migration creates the `conversations`, `messages`, and `memories` tables with row-level security. Apply the migrations in `supabase/migrations` to the Supabase project before using chat persistence.
+
 ## Security
 
 - Only the publishable key is used in the frontend. Never add a service-role or secret key to this repository.

@@ -8,8 +8,8 @@ import { createClient } from "@/lib/supabase/client";
 type Mode = "login" | "signup" | "forgot" | "update";
 
 const copy: Record<Mode, { title: string; description: string; button: string }> = {
-  login: { title: "Welcome back", description: "Sign in to continue to your private workspace.", button: "Sign in" },
-  signup: { title: "Create your account", description: "Start building your Thoth-Ai workspace.", button: "Create account" },
+  login: { title: "Owner sign in", description: "Sign in with the configured owner account.", button: "Sign in" },
+  signup: { title: "Account creation disabled", description: "Thoth is a private owner workspace.", button: "Unavailable" },
   forgot: { title: "Reset your password", description: "We'll send you a secure password reset link.", button: "Send reset link" },
   update: { title: "Choose a new password", description: "Use a strong password you haven't used elsewhere.", button: "Update password" },
 };
@@ -25,6 +25,10 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (mode === "signup") {
+      setError("Account creation is disabled for this private workspace.");
+      return;
+    }
     setBusy(true);
     setError("");
     setMessage("");
@@ -35,24 +39,6 @@ export function AuthForm({ mode }: { mode: Mode }) {
         if (error) throw error;
         router.replace("/dashboard");
         router.refresh();
-        return;
-      }
-
-      if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
-          },
-        });
-        if (error) throw error;
-        if (data.session) {
-          router.replace("/dashboard");
-          router.refresh();
-          return;
-        }
-        setMessage("Check your email for a confirmation link to finish creating your account.");
         return;
       }
 
@@ -82,28 +68,26 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return (
     <section className="auth-card">
       <Link href="/" className="brand-mark">THOTH<span>·</span>AI</Link>
-      <div className="eyebrow">PRIVATE WORKSPACE</div>
+      <div className="eyebrow">PRIVATE OWNER WORKSPACE</div>
       <h1>{text.title}</h1>
       <p className="muted">{text.description}</p>
-
-
 
       <form onSubmit={handleSubmit} className="auth-form">
         {mode !== "update" && (
           <label>
-            Email address
+            Owner email
             <input
               type="email"
               autoComplete="email"
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
+              placeholder="Owner email"
             />
           </label>
         )}
 
-        {(mode === "login" || mode === "signup" || mode === "update") && (
+        {(mode === "login" || mode === "update") && (
           <label>
             {mode === "update" ? "New password" : "Password"}
             <input
@@ -121,19 +105,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {error && <p className="notice error" role="alert">{error}</p>}
         {message && <p className="notice success" role="status">{message}</p>}
 
-        <button className="button primary full" type="submit" disabled={busy}>
+        <button className="button primary full" type="submit" disabled={busy || mode === "signup"}>
           {busy ? "Please wait…" : text.button}
         </button>
       </form>
 
       <div className="auth-links">
-        {mode === "login" && (
-          <>
-            <Link href="/forgot-password">Forgot password?</Link>
-            <span>New here? <Link href="/signup">Create an account</Link></span>
-          </>
-        )}
-        {mode === "signup" && <span>Already registered? <Link href="/login">Sign in</Link></span>}
+        {mode === "login" && <Link href="/forgot-password">Forgot password?</Link>}
         {(mode === "forgot" || mode === "update") && <Link href="/login">Back to sign in</Link>}
       </div>
     </section>

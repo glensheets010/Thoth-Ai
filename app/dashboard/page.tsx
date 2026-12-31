@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { isOwnerEmail } from "@/lib/supabase/owner";
 import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,11 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  const email = typeof data.claims.email === "string" ? data.claims.email : "Signed-in user";
+  const email = typeof data.claims.email === "string" ? data.claims.email : undefined;
+  if (!isOwnerEmail(email)) {
+    await supabase.auth.signOut();
+    redirect("/login?error=owner_only");
+  }
 
   return (
     <main className="dashboard-shell">
@@ -28,7 +33,7 @@ export default async function DashboardPage() {
         <div className="status-panel">
           <div className="status-dot" />
           <div>
-            <strong>Authentication active</strong>
+            <strong>Owner authentication active</strong>
             <p className="muted">{email}</p>
           </div>
         </div>

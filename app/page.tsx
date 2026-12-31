@@ -10,8 +10,7 @@ export default function HomePage() {
           A private, evolving workspace for reasoning, memory, and modular intelligence.
         </p>
         <div className="actions">
-          <Link className="button primary" href="/signup">Create account</Link>
-          <Link className="button secondary" href="/login">Sign in</Link>
+          <Link className="button primary" href="/login">Owner sign in</Link>
         </div>
         <div className="hero-foot">BUILT WITH INTENTION. DESIGNED TO GROW.</div>
       </section>
